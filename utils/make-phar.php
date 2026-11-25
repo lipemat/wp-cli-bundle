@@ -41,6 +41,9 @@ define( 'BUILD', isset( $runtime_config['build'] ) ? $runtime_config['build'] : 
 $current_version = trim( (string) file_get_contents( WP_CLI_ROOT . '/VERSION' ) );
 
 if ( isset( $runtime_config['version'] ) ) {
+	/**
+	 * @var string $new_version
+	 */
 	$new_version = $runtime_config['version'];
 	$new_version = Utils\increment_version( $current_version, $new_version );
 
@@ -231,7 +234,6 @@ if ( 'cli' === BUILD ) {
 	$finder
 		->in( WP_CLI_VENDOR_DIR . '/wp-cli/mustangostang-spyc' )
 		->in( WP_CLI_VENDOR_DIR . '/wp-cli/php-cli-tools' )
-		->in( WP_CLI_VENDOR_DIR . '/seld/cli-prompt' )
 		->exclude( 'console' )
 		->exclude( 'filesystem' )
 		->exclude( 'composer/ca-bundle' )
@@ -242,9 +244,6 @@ if ( 'cli' === BUILD ) {
 	$finder
 		->in( WP_CLI_VENDOR_DIR . '/wp-cli' )
 		->in( WP_CLI_VENDOR_DIR . '/nb/oxymel' )
-		->in( WP_CLI_VENDOR_DIR . '/psr' )
-		->in( WP_CLI_VENDOR_DIR . '/seld' )
-		->in( WP_CLI_VENDOR_DIR . '/justinrainbow/json-schema' )
 		->in( WP_CLI_VENDOR_DIR . '/gettext' )
 		->in( WP_CLI_VENDOR_DIR . '/mck89' )
 		->exclude( 'demo' )
@@ -260,10 +259,16 @@ if ( 'cli' === BUILD ) {
 		->exclude( 'composer/composer/src/Composer/Question' )
 		->exclude( 'composer/composer/src/Composer/Repository/Pear' )
 		->exclude( 'composer/composer/src/Composer/SelfUpdate' );
+}
 
-	// required by justinrainbow/json-schema v6+.
-	if ( is_dir( WP_CLI_VENDOR_DIR . '/marc-mabe/php-enum' ) ) {
-		$finder->in( WP_CLI_VENDOR_DIR . '/marc-mabe/php-enum' );
+// These only exist when a bundled package pulls them in, e.g. composer/composer
+// for older versions of wp-cli/package-command. Finder errors out on missing directories.
+$optional_dirs = 'cli' === BUILD
+	? [ 'seld/cli-prompt' ]
+	: [ 'psr', 'seld', 'justinrainbow/json-schema', 'marc-mabe/php-enum' ];
+foreach ( $optional_dirs as $optional_dir ) {
+	if ( is_dir( WP_CLI_VENDOR_DIR . '/' . $optional_dir ) ) {
+		$finder->in( WP_CLI_VENDOR_DIR . '/' . $optional_dir );
 	}
 }
 
@@ -311,7 +316,7 @@ if ( 'cli' !== BUILD ) {
 }
 
 add_file( $phar, WP_CLI_VENDOR_DIR . '/autoload.php' );
-if ( 'cli' !== BUILD ) {
+if ( 'cli' !== BUILD && is_dir( WP_CLI_VENDOR_DIR . '/composer/composer' ) ) {
 	add_file( $phar, WP_CLI_VENDOR_DIR . '/composer/composer/LICENSE' );
 	add_file( $phar, WP_CLI_VENDOR_DIR . '/composer/composer/res/composer-schema.json' );
 }
@@ -332,6 +337,10 @@ __HALT_COMPILER();
 ?>
 EOB
 );
+
+// PHP verifies the signature over the whole archive on every invocation, and
+// SHA-512 is noticeably faster to compute than the SHA-256 default on 64-bit CPUs.
+$phar->setSignatureAlgorithm( Phar::SHA512 );
 
 $phar->stopBuffering();
 

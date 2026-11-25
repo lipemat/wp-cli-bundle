@@ -21,42 +21,43 @@
     "wp-cli/ability-command": "^1",
     "wp-cli/ai-command": "^1",
     "wp-cli/block-command": "^1",
-    "wp-cli/cache-command": "^2",
-    "wp-cli/checksum-command": "^2.1",
-    "wp-cli/config-command": "^2.1",
-    "wp-cli/core-command": "^2.1",
-    "wp-cli/cron-command": "^2",
-    "wp-cli/db-command": "^2",
-    "wp-cli/embed-command": "^2",
-    "wp-cli/entity-command": "^2",
-    "wp-cli/eval-command": "^2",
-    "wp-cli/export-command": "^2",
-    "wp-cli/extension-command": "^2.1",
-    "wp-cli/i18n-command": "^2",
-    "wp-cli/import-command": "^2",
-    "wp-cli/language-command": "^2",
-    "wp-cli/maintenance-mode-command": "^2",
-    "wp-cli/media-command": "^2",
-    "wp-cli/package-command": "^2.1",
-    "wp-cli/profile-command": "^2",
+    "wp-cli/cache-command": "^3",
+    "wp-cli/checksum-command": "^3",
+    "wp-cli/config-command": "^3",
+    "wp-cli/core-command": "^3",
+    "wp-cli/cron-command": "^3",
+    "wp-cli/db-command": "^3",
+    "wp-cli/embed-command": "^3",
+    "wp-cli/entity-command": "^3",
+    "wp-cli/eval-command": "^3",
+    "wp-cli/export-command": "^3",
+    "wp-cli/extension-command": "^3",
+    "wp-cli/i18n-command": "^3",
+    "wp-cli/import-command": "^3",
+    "wp-cli/language-command": "^3",
+    "wp-cli/maintenance-mode-command": "^3",
+    "wp-cli/media-command": "^3",
+    "wp-cli/profile-command": "^3",
     "wp-cli/restful": "dev-main",
-    "wp-cli/process": "5.9.99",
-    "wp-cli/rewrite-command": "^2",
-    "wp-cli/role-command": "^2",
-    "wp-cli/scaffold-command": "^2",
-    "wp-cli/search-replace-command": "^2",
-    "wp-cli/server-command": "^2",
-    "wp-cli/shell-command": "^2",
-    "wp-cli/super-admin-command": "^2",
-    "wp-cli/widget-command": "^2",
+    "wp-cli/rewrite-command": "^3",
+    "wp-cli/role-command": "^3",
+    "wp-cli/scaffold-command": "^3",
+    "wp-cli/search-replace-command": "^3",
+    "wp-cli/server-command": "^3",
+    "wp-cli/shell-command": "^3",
+    "wp-cli/site-health-command": "^1",
+    "wp-cli/super-admin-command": "^3",
+    "wp-cli/widget-command": "^3",
     "wp-cli/wp-cli": "dev-main"
   },
   "require-dev": {
-    "roave/security-advisories": "dev-latest",
-    "wp-cli/wp-cli-tests": "^5"
+    "symfony/finder": "^5.4",
+    "wp-cli/package-command": "^3",
+    "wp-cli/wp-cli-tests": "^5.4.0"
   },
   "suggest": {
-    "psy/psysh": "Enhanced `wp shell` functionality"
+    "psy/psysh": "Enhanced `wp shell` functionality",
+    "wp-cli/package-command": "Manage WP-CLI packages (included in Phar builds, needed for package management when using Composer-based installation)"
   },
   "config": {
     "allow-plugins": {
@@ -74,7 +75,10 @@
   },
   "extra": {
     "branch-alias": {
-      "dev-main": "2.11.x-dev"
+      "dev-main": "2.12.x-dev"
+    },
+    "command-hints": {
+      "package": "The 'package' command is bundled with the WP-CLI Phar, but is an optional dependency of Composer-based installations. Run `composer require wp-cli/package-command` to add it, or manage WP-CLI packages as regular Composer dependencies of your project instead."
     },
     "patches-file": ".patches/composer.patches.json"
   },
@@ -89,6 +93,7 @@
     "behat": "run-behat-tests",
     "behat-rerun": "rerun-behat-tests",
     "lint": "run-linter-tests",
+    "lint-gherkin": "run-gherkin-lint-tests",
     "phpcs": "run-phpcs-tests",
     "phpstan": "run-phpstan-tests",
     "phpunit": "run-php-unit-tests",
@@ -97,6 +102,7 @@
     "prepare-tests": "install-package-tests",
     "test": [
       "@lint",
+      "@lint-gherkin",
       "@phpcs",
       "@phpstan",
       "@phpunit",

@@ -37,22 +37,32 @@ Feature: Check `utils/make-phar.php` output
     And I run `wp plugin install https://github.com/wp-cli-test/generic-example-plugin/releases/download/v0.1.1/generic-example-plugin.0.1.1.zip --activate`
     And I run `wp plugin deactivate generic-example-plugin`
 
-    When I run `php {PHAR_PATH} plugin status generic-example-plugin`
+    When I run `php {PHAR_PATH} plugin get generic-example-plugin --fields=title,status,version,author,description --format=csv`
     Then STDOUT should contain:
       """
-      Plugin generic-example-plugin details:
-          Name: Example Plugin
-          Status: Inactive
-          Version: 0.1.0
-          Author: YOUR NAME HERE
-          Description: PLUGIN DESCRIPTION HERE
+      title,"Example Plugin"
+      status,inactive
+      version,0.1.0
+      author,"YOUR NAME HERE"
+      description,"PLUGIN DESCRIPTION HERE"
       """
     And STDERR should be empty
 
     When I run `cp {PHAR_PATH} wp`
-    And I try `php wp plugin status generic-example-plugin`
+    And I try `php wp plugin get generic-example-plugin`
     Then STDERR should not contain:
       """
       Error: Couldn't find plugin-status.mustache
       """
     And the return code should be 0
+
+  Scenario: Phar is signed with SHA-512
+    Given an empty directory
+    And a new Phar with the same version
+
+    When I run `cp {PHAR_PATH} signed.phar`
+    And I run `php -r 'echo (new Phar( "signed.phar" ))->getSignature()["hash_type"];'`
+    Then STDOUT should be:
+      """
+      SHA-512
+      """
