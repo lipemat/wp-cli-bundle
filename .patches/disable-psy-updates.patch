@@ -1,8 +1,8 @@
 diff --git a/src/Configuration.php b/src/Configuration.php
-index b095d235..58078354 100644
+index 51dfe921..067aee33 100644
 --- a/src/Configuration.php
 +++ b/src/Configuration.php
-@@ -132,7 +132,7 @@ class Configuration
+@@ -164,8 +164,8 @@ class Configuration
      private string $colorMode = self::COLOR_MODE_AUTO;
      private string $interactiveMode = self::INTERACTIVE_MODE_AUTO;
      private ProjectTrust $projectTrust;
@@ -12,4 +12,4 @@ index b095d235..58078354 100644
 +    private ?string $updateManualCheck = 'never';
      private ?string $startupMessage = null;
      private bool $forceArrayIndexes = false;
-     /** @deprecated */
+     private bool $useDeprecatedMultilineStrings = false;
