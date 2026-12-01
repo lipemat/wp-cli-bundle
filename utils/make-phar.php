@@ -78,8 +78,7 @@ function add_file( $phar, $path ) {
 					'\/nb\/oxymel\/',
 					'-command\/src\/',
 					'\/wp-cli\/[^\n]+?-command\/',
-					'\/symfony\/(?:config|console|debug|dependency-injection|event-dispatcher|filesystem|translation|yaml)',
-					'\/symfony\/(?!finder|polyfill-mbstring|process|var-dumper)\'',
+					is_dir( WP_CLI_VENDOR_DIR . '/composer/composer' ) ? '\/symfony\/(?:config|console|debug|dependency-injection|event-dispatcher|filesystem|translation|yaml)' : '\/symfony\/',
 					'\/(?:dealerdirect|myclabs|squizlabs|wimg)\/',
 					'\/yoast\/',
 				];
@@ -92,8 +91,7 @@ function add_file( $phar, $path ) {
 					'\/phpspec\/',
 					'\/sebastian\/',
 					'\/php-parallel-lint\/',
-					'\/symfony\/(?:config|debug|dependency-injection|event-dispatcher|translation|yaml)',
-					'\/symfony\/(?!console|filesystem|finder|polyfill-mbstring|process|var-dumper)\'',
+					is_dir( WP_CLI_VENDOR_DIR . '/composer/composer' ) ? '\/symfony\/(?:config|debug|dependency-injection|event-dispatcher|translation|yaml)' : '\/symfony\/',
 					'\/composer\/spdx-licenses\/',
 					'\/Composer\/(?:Command\/|Compiler\.php|Console\/|Downloader\/Pear|Installer\/Pear|Question\/|Repository\/Pear|SelfUpdate\/)',
 					'\/(?:dealerdirect|myclabs|squizlabs|wimg)\/',
@@ -204,14 +202,6 @@ $finder
 	->in( WP_CLI_ROOT . '/bundle/rmccue/requests' )
 	->in( WP_CLI_VENDOR_DIR . '/composer' )
 	->in( WP_CLI_VENDOR_DIR . '/symfony' )
-
-	//all part of psych
-	->in( WP_CLI_VENDOR_DIR . '/symfony/console' )
-	->in( WP_CLI_VENDOR_DIR . '/symfony/var-dumper' )
-	->in( WP_CLI_VENDOR_DIR . '/nikic' )
-	->in( WP_CLI_VENDOR_DIR . '/psy' )
-
-
 	->notName( 'behat-tags.php' )
 	->notPath( '#(?:[^/]+-command|php-cli-tools)/vendor/#' ) // For running locally, in case have composer installed or symlinked them.
 	->exclude( 'config' )
@@ -226,6 +216,10 @@ $finder
 	->exclude( 'tests' )
 	->exclude( 'Test' )
 	->exclude( 'Tests' );
+if ( is_dir( WP_CLI_VENDOR_DIR . '/composer/composer' ) && is_dir( WP_CLI_VENDOR_DIR . '/symfony' ) ) {
+	$finder
+		->in( WP_CLI_VENDOR_DIR . '/symfony' );
+}
 if ( is_dir( WP_CLI_VENDOR_DIR . '/react' ) ) {
 	$finder
 		->in( WP_CLI_VENDOR_DIR . '/react' );
@@ -265,7 +259,7 @@ if ( 'cli' === BUILD ) {
 // for older versions of wp-cli/package-command. Finder errors out on missing directories.
 $optional_dirs = 'cli' === BUILD
 	? [ 'seld/cli-prompt' ]
-	: [ 'psr', 'seld', 'justinrainbow/json-schema', 'marc-mabe/php-enum' ];
+	: [ 'psr', 'seld', 'justinrainbow/json-schema', 'marc-mabe/php-enum', 'nikic/php-parser/lib' ];
 foreach ( $optional_dirs as $optional_dir ) {
 	if ( is_dir( WP_CLI_VENDOR_DIR . '/' . $optional_dir ) ) {
 		$finder->in( WP_CLI_VENDOR_DIR . '/' . $optional_dir );
@@ -284,6 +278,13 @@ $finder
 	->ignoreDotFiles( false )
 	->in( WP_CLI_ROOT . '/templates' )
 	->in( WP_CLI_VENDOR_DIR . '/wp-cli/*-command/templates' );
+
+if ( 'cli' !== BUILD ) {
+	$asset_dirs = glob( WP_CLI_VENDOR_DIR . '/wp-cli/*-command/assets', GLOB_ONLYDIR );
+	if ( ! empty( $asset_dirs ) ) {
+		$finder->in( $asset_dirs );
+	}
+}
 
 foreach ( $finder as $file ) {
 	add_file( $phar, $file );
